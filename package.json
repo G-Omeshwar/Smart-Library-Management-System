@@ -1,0 +1,40 @@
+{
+  "name": "smart-library-management",
+  "version": "2.0.0",
+  "description": "Smart Library Management System - Phase 2 (Node.js, Express, MongoDB, Mongoose, Vanilla JS)",
+  "main": "backend/server.js",
+  "scripts": {
+    "start": "node backend/server.js",
+    "dev": "nodemon backend/server.js",
+    "seed": "node backend/scripts/seed.js",
+    "indexes": "node backend/scripts/indexAnalysis.js",
+    "test": "jest --runInBand --forceExit"
+  },
+  "keywords": [
+    "library-management",
+    "express",
+    "mongodb",
+    "mongoose",
+    "bootstrap5"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.19.2",
+    "mongoose": "^8.7.0"
+  },
+  "devDependencies": {
+    "jest": "^29.7.0",
+    "mongodb-memory-server": "^10.1.2",
+    "nodemon": "^3.1.4",
+    "supertest": "^7.0.0"
+  },
+  "jest": {
+    "testEnvironment": "node",
+    "testMatch": [
+      "**/backend/tests/**/*.test.js"
+    ],
+    "testTimeout": 60000
+  }
+}

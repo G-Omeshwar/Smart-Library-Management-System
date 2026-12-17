@@ -1,0 +1,225 @@
+{
+  "info": {
+    "name": "Smart Library Management System - Phase 2 API",
+    "_postman_id": "a7e9b2f1-4d30-4c9a-9f11-smartlib-v2",
+    "description": "REST API collection for Smart Library Management System Phase 2 (/api/v1) covering Book CRUD, Issues, Returns, Fines, Reservations, Reports, Audit Logs, and LocalStorage Migration.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api/v1" },
+    { "key": "issueId", "value": "" },
+    { "key": "reservationId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Books",
+      "item": [
+        {
+          "name": "List Books",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/books"
+          },
+          "response": [
+            {
+              "name": "200 OK",
+              "status": "OK",
+              "code": 200,
+              "body": "{\n  \"success\": true,\n  \"data\": [\n    { \"bookId\": \"B101\", \"title\": \"Java Programming\", \"totalCopies\": 2, \"availableCopies\": 2 }\n  ]\n}"
+            }
+          ]
+        },
+        {
+          "name": "Get Single Book",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/books/B101"
+          }
+        },
+        {
+          "name": "Create Book (Idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "create-book-b104-001" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"bookId\": \"B104\",\n  \"title\": \"Database Systems\",\n  \"totalCopies\": 2\n}"
+            },
+            "url": "{{baseUrl}}/books"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"bookId\": \"B104\",\n    \"title\": \"Database Systems\",\n    \"totalCopies\": 2,\n    \"availableCopies\": 2,\n    \"isDeleted\": false\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Update Book",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Database Management Systems\",\n  \"totalCopies\": 3,\n  \"workingDate\": \"2026-12-15\"\n}"
+            },
+            "url": "{{baseUrl}}/books/B104"
+          }
+        },
+        {
+          "name": "Soft Delete Book",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/books/B104"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Issues & Fines",
+      "item": [
+        {
+          "name": "Issue Book (Idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "issue-101-b102-001" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"101\",\n  \"studentName\": \"Rahul\",\n  \"bookId\": \"B102\",\n  \"issueDate\": \"2026-12-01\"\n}"
+            },
+            "url": "{{baseUrl}}/issues"
+          },
+          "response": [
+            {
+              "name": "201 Created",
+              "status": "Created",
+              "code": 201,
+              "body": "{\n  \"success\": true,\n  \"data\": {\n    \"issue\": {\n      \"studentId\": \"101\",\n      \"studentName\": \"Rahul\",\n      \"bookId\": \"B102\",\n      \"issueDate\": \"2026-12-01\",\n      \"dueDate\": \"2026-12-08\",\n      \"status\": \"ISSUED\"\n    }\n  }\n}"
+            },
+            {
+              "name": "409 FINE_PENDING",
+              "status": "Conflict",
+              "code": 409,
+              "body": "{\n  \"success\": false,\n  \"error\": {\n    \"code\": \"FINE_PENDING\",\n    \"message\": \"Pay ₹8 first\"\n  }\n}"
+            }
+          ]
+        },
+        {
+          "name": "Return Book (Triggers Auto-Allocation)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"returnDate\": \"2026-12-12\"\n}"
+            },
+            "url": "{{baseUrl}}/issues/{{issueId}}/return"
+          }
+        },
+        {
+          "name": "Pay Fine",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"action\": \"pay\",\n  \"paidDate\": \"2026-12-14\"\n}"
+            },
+            "url": "{{baseUrl}}/issues/{{issueId}}/pay-fine"
+          }
+        },
+        {
+          "name": "Get Overdue Issues",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/issues/overdue?date=2026-12-15"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reservations",
+      "item": [
+        {
+          "name": "Create Reservation",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "reserve-104-b101-001" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"studentId\": \"104\",\n  \"studentName\": \"Sneha\",\n  \"bookId\": \"B101\",\n  \"reservedDate\": \"2026-12-04\"\n}"
+            },
+            "url": "{{baseUrl}}/reservations"
+          }
+        },
+        {
+          "name": "List Reservations",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reservations"
+          }
+        },
+        {
+          "name": "Cancel Reservation",
+          "request": {
+            "method": "DELETE",
+            "header": [],
+            "url": "{{baseUrl}}/reservations/{{reservationId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Reports, Audit & Migration",
+      "item": [
+        {
+          "name": "Library Aggregation Report",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/reports/library?date=2026-12-15"
+          }
+        },
+        {
+          "name": "Audit Logs by Record ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/auditlogs?recordId=B101"
+          }
+        },
+        {
+          "name": "Import LocalStorage Data",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "import-localstorage-001" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"books\": [\n    { \"id\": \"B101\", \"title\": \"Java Programming\", \"copies\": 2 }\n  ],\n  \"students\": { \"101\": \"Rahul\" },\n  \"loans\": [],\n  \"queue\": []\n}"
+            },
+            "url": "{{baseUrl}}/import"
+          }
+        }
+      ]
+    }
+  ]
+}
